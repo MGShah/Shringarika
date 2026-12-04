@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Playfair Display', 'Noto Sans Devanagari', serif;
+    letter-spacing: -0.01em;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #C49A50;
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle traditional Indian border filigree pattern */
+.sacred-border-top {
+  background-image: radial-gradient(circle at 8px 4px, #C49A50 1.5px, transparent 1.5px);
+  background-size: 16px 8px;
+}
+
+/* Delicate Vrindavan lotus-jaali ambient pattern (very subtle, 3.5% opacity) */
+.vrindavan-jaali-bg {
+  background-color: #F7F0E4;
+  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C49A50' stroke-width='0.75' stroke-opacity='0.14'%3E%3Ccircle cx='32' cy='32' r='18'/%3E%3Cpath d='M32 6 C36 18 46 28 58 32 C46 36 36 46 32 58 C28 46 18 36 6 32 C18 28 28 18 32 6 Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.temple-arch-frame {
+  border: 1px solid rgba(196, 154, 80, 0.45);
+  box-shadow:
+    inset 0 0 0 4px rgba(252, 248, 241, 0.92),
+    inset 0 0 0 5px rgba(196, 154, 80, 0.28),
+    0 12px 32px -12px rgba(112, 43, 56, 0.16);
+}
+
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(196, 154, 80, 0.7), transparent);
+}
+
+/* Hide scrollbars cleanly for horizontal pills while keeping scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Clean desktop scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F7F0E4;
+}
+::-webkit-scrollbar-thumb {
+  background: #C49A50;
+  border-radius: 9999px;
+}
