@@ -20,7 +20,7 @@ export const CartPage: React.FC = () => {
         <ShoppingBag className="w-12 h-12 text-[#C49A50] mb-3" />
         <h1 className="font-display text-3xl font-bold text-[#702B38]">Your Seva Cart Awaits</h1>
         <p className="text-sm text-[#735847] mt-2 max-w-md">
-          Sign in to view your saved poshaks, custom Kanha designs, and proceed to sacred checkout.
+          Sign in to view your saved poshaks and proceed to sacred checkout.
         </p>
         <Link
           to="/auth"
@@ -44,17 +44,11 @@ export const CartPage: React.FC = () => {
             <ShoppingBag className="w-12 h-12 text-[#C49A50] mx-auto" />
             <h2 className="font-display text-2xl font-bold text-[#702B38]">Your cart is empty</h2>
             <p className="text-sm text-[#735847]">
-              Explore our Vrindavan poshak collection or create a bespoke design for Thakur Ji.
+              Explore our Vrindavan poshak and shringar collections.
             </p>
-            <div className="flex justify-center gap-3 pt-2">
+            <div className="flex justify-center pt-2">
               <Link to="/shop" className="px-6 py-3 rounded-full bg-[#702B38] text-[#F7F0E4] text-sm font-semibold">
                 Explore Shop
-              </Link>
-              <Link
-                to="/design-your-own"
-                className="px-6 py-3 rounded-full bg-[#176B68] text-[#F7F0E4] text-sm font-semibold"
-              >
-                Design Your Own
               </Link>
             </div>
           </div>
@@ -74,7 +68,14 @@ export const CartPage: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-[#176B68]">{item.sellerName}</p>
                     <h3 className="font-display text-lg font-bold text-[#702B38] truncate">{item.title}</h3>
-                    <p className="text-xs text-[#735847] mt-0.5">Size: {item.sizeLabel}</p>
+                    <p className="text-xs text-[#735847] mt-0.5">
+                      Size: {item.sizeLabel}{item.color ? ` · ${item.color}` : ''}
+                    </p>
+                    {item.customDesignTitle && (
+                      <p className="mt-1 text-[10px] font-semibold text-[#176B68]">
+                        Part of “{item.customDesignTitle}”
+                      </p>
+                    )}
                     <p className="text-base font-bold text-[#493326] mt-2">{formatINR(item.unitPrice)}</p>
                   </div>
 

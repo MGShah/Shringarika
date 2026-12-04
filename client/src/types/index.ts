@@ -7,6 +7,7 @@ export interface SavedMeasurement {
   heightInches?: number;
   chestInches?: number;
   waistInches?: number;
+  shoulderInches?: number;
   notes?: string;
 }
 
@@ -96,6 +97,35 @@ export interface SizeVariant {
   stock: number;
 }
 
+export type TryOnLayer =
+  | 'poshak'
+  | 'necklace'
+  | 'earrings'
+  | 'mukut'
+  | 'morpankh'
+  | 'bansuri'
+  | 'mala'
+  | 'ornament';
+
+export interface TryOnAlignment {
+  sizeLabel: string;
+  url?: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+}
+
+export interface ProductTryOnAsset {
+  url: string;
+  layer: TryOnLayer;
+  color?: string;
+  approvalStatus: 'pending' | 'approved' | 'rejected';
+  alignments: TryOnAlignment[];
+  reviewedAt?: string;
+}
+
 export interface Product {
   _id: string;
   seller: SellerProfile | string;
@@ -115,7 +145,9 @@ export interface Product {
   material: string;
   craftType: string;
   color: string;
+  availableColors?: string[];
   sizeVariants: SizeVariant[];
+  tryOnAsset?: ProductTryOnAsset;
   compatibleAccessories?: Product[];
   isHandmade: boolean;
   isBestseller: boolean;
@@ -134,11 +166,13 @@ export interface CartItem {
   itemType: 'product' | 'custom_design';
   product?: string;
   customDesign?: string;
+  customDesignTitle?: string;
   seller?: string;
   sellerName: string;
   title: string;
   image: string;
   sizeLabel: string;
+  color?: string;
   quantity: number;
   unitPrice: number;
 }
@@ -168,6 +202,12 @@ export interface CustomDesign {
   bansuriStyle: string;
   pichwaiBackground: string;
   festivalOccasion: string;
+  selectedProducts?: Array<{
+    product: string | Product;
+    sizeLabel: string;
+    quantity: number;
+    color?: string;
+  }>;
   referenceImages: string[];
   notes: string;
   estimatedPrice: number;
@@ -184,11 +224,14 @@ export interface Order {
     _id?: string;
     itemType: string;
     product?: string;
+    customDesign?: string;
+    customDesignSnapshot?: Record<string, unknown>;
     seller: string;
     sellerName: string;
     title: string;
     image: string;
     sizeLabel: string;
+    color?: string;
     quantity: number;
     unitPrice: number;
     subtotal: number;

@@ -59,6 +59,14 @@ const customDesignSchema = new mongoose_1.Schema({
     bansuriStyle: { type: String, default: 'None' },
     pichwaiBackground: { type: String, default: 'None' },
     festivalOccasion: { type: String, default: 'Daily Seva' },
+    selectedProducts: [
+        {
+            product: { type: mongoose_1.Schema.Types.ObjectId, ref: 'Product', required: true },
+            sizeLabel: { type: String, required: true },
+            quantity: { type: Number, min: 1, default: 1 },
+            color: String,
+        },
+    ],
     referenceImages: [{ type: String }],
     notes: { type: String, default: '' },
     estimatedPrice: { type: Number, required: true, min: 0 },

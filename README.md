@@ -54,7 +54,6 @@ Open `http://localhost:5173`.
 - **Devotional Laddu Gopal Ji Welcome Hero & 12 Homepage Sections**
 - **15 Shopping Categories** with individual category routes, multi-faceted filters (Size 0–12, Festival, Seller, Price), and sorting
 - **10 Festival Collections** (Janmashtami, Radhashtami, Holi, Diwali, Sharad Purnima, Kartik Month, Govardhan Puja, Annakut, Daily Seva, Winter & Summer)
-- **Design Your Own Kanha Studio:** Idol sizes 0–12 + custom measurements, fabric, color, pattern, embroidery, jewellery, bansuri, pichwai, reference image upload, live SVG preview, dynamic backend price estimation, save/add to cart/submit to seller
 - **Multi-Vendor Role Dashboards:** Buyer Dashboard, Seller Studio (CRUD products, image upload, orders, custom requests, analytics, payouts), and Admin Control Dashboard (database-driven KPIs, seller/product approval, commissions, categories/festivals, complaints & refunds)
 - **Bilingual Support:** English & Hindi (`EN / हिं`) switcher
 

@@ -5,11 +5,13 @@ export interface IOrderItem {
   itemType: 'product' | 'custom_design';
   product?: mongoose.Types.ObjectId;
   customDesign?: mongoose.Types.ObjectId;
+  customDesignSnapshot?: Record<string, unknown>;
   seller: mongoose.Types.ObjectId;
   sellerName: string;
   title: string;
   image: string;
   sizeLabel: string;
+  color?: string;
   quantity: number;
   unitPrice: number;
   subtotal: number;
@@ -53,11 +55,13 @@ const orderItemSchema = new Schema<IOrderItem>({
   itemType: { type: String, enum: ['product', 'custom_design'], default: 'product' },
   product: { type: Schema.Types.ObjectId, ref: 'Product' },
   customDesign: { type: Schema.Types.ObjectId, ref: 'CustomDesign' },
+  customDesignSnapshot: { type: Schema.Types.Mixed },
   seller: { type: Schema.Types.ObjectId, ref: 'SellerProfile', required: true },
   sellerName: { type: String, required: true },
   title: { type: String, required: true },
   image: { type: String, required: true },
   sizeLabel: { type: String, default: 'Size 4' },
+  color: String,
   quantity: { type: Number, required: true, min: 1 },
   unitPrice: { type: Number, required: true },
   subtotal: { type: Number, required: true },

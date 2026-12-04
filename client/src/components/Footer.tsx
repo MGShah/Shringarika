@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, Phone, ShieldCheck, Sparkles, HeartHandshake } from 'lucide-react';
+import { Mail, MapPin, Phone, ShieldCheck, HeartHandshake } from 'lucide-react';
 import { MorpankhIcon } from './SacredMotifs';
 
 export const Footer: React.FC = () => {
@@ -50,7 +50,6 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="font-display text-lg font-semibold text-[#DFC07D] mb-4">Marketplace &amp; Policies</h4>
             <ul className="space-y-2 text-sm text-[#F7F0E4]/80">
-              <li><Link to="/design-your-own" className="hover:text-[#DFC07D] flex items-center gap-1"><Sparkles className="w-3.5 h-3.5 text-[#C49A50]" /> Design Your Own Kanha</Link></li>
               <li><Link to="/festivals" className="hover:text-[#DFC07D]">Festival Collections</Link></li>
               <li><Link to="/become-seller" className="hover:text-[#DFC07D]">Become an Artisan Seller</Link></li>
               <li><Link to="/category/wholesale-collections" className="hover:text-[#DFC07D]">Temple Wholesale Packs</Link></li>

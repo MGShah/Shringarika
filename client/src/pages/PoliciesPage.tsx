@@ -12,7 +12,7 @@ export const PoliciesPage: React.FC = () => (
       <section id="shipping" className="rounded-3xl bg-[#FCF8F1] border border-[#C49A50]/35 p-6 sm:p-8 space-y-2">
         <h2 className="font-display text-2xl font-bold text-[#702B38]">Shipping &amp; Sattvic Packaging</h2>
         <p className="text-sm text-[#493326]/90 leading-relaxed">
-          All ready-to-ship poshaks and ornaments are packed in clean, untouched devotional boxes and dispatched within 24–48 hours from Vrindavan, Mathura, or Nathdwara. Orders above ₹1,499 qualify for complimentary shipping across India. Bespoke “Design Your Own” creations take 4–7 days of artisan tailoring.
+          All ready-to-ship poshaks and ornaments are packed in clean, untouched devotional boxes and dispatched within 24–48 hours from Vrindavan, Mathura, or Nathdwara. Orders above ₹1,499 qualify for complimentary shipping across India.
         </p>
       </section>
 

@@ -14,7 +14,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { apiRequest, formatINR } from '../services/api';
-import { Category, CustomDesign, Product, Review, SellerProfile } from '../types';
+import { Category, CustomDesign, Product, Review, SellerProfile, TryOnAlignment, TryOnLayer } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { SacredImage } from '../components/SacredMotifs';
@@ -41,11 +41,20 @@ export const SellerDashboardPage: React.FC = () => {
   const [pPrice, setPPrice] = useState('1999');
   const [pDiscountPrice, setPDiscountPrice] = useState('1499');
   const [pFabric, setPFabric] = useState('Pure Banarasi Silk');
+  const [pColors, setPColors] = useState('Royal Maroon, Antique Gold');
   const [pMaterial, setPMaterial] = useState('Zardozi & Pearls');
   const [pDesc, setPDesc] = useState('');
   const [pImages, setPImages] = useState<string[]>(['/images/poshak-royal-maroon.jpg']);
   const [pStock4, setPStock4] = useState('15');
   const [pStock6, setPStock6] = useState('12');
+  const [pOverlayUrl, setPOverlayUrl] = useState('');
+  const [pOverlayLayer, setPOverlayLayer] = useState<TryOnLayer>('poshak');
+  const [pOverlaySize, setPOverlaySize] = useState('Size 4');
+  const [pOverlayX, setPOverlayX] = useState('0');
+  const [pOverlayY, setPOverlayY] = useState('0');
+  const [pOverlayWidth, setPOverlayWidth] = useState('100');
+  const [pOverlayHeight, setPOverlayHeight] = useState('100');
+  const [pOverlayAlignments, setPOverlayAlignments] = useState<TryOnAlignment[]>([]);
 
   // Store Profile Form
   const [sStoreName, setSStoreName] = useState('');
@@ -99,6 +108,41 @@ export const SellerDashboardPage: React.FC = () => {
     }
   };
 
+  const handleUploadTryOnAsset = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      formData.append('assetType', 'try-on');
+      const res = await apiRequest<{ url: string }>('/upload', { method: 'POST', body: formData });
+      setPOverlayUrl(res.url);
+      showToast('Try-on overlay uploaded and sent for admin review');
+    } catch (err: any) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  const saveOverlayAlignment = () => {
+    if (!pOverlayUrl) {
+      showToast('Upload a transparent overlay before saving a size alignment.', 'info');
+      return;
+    }
+    const alignment: TryOnAlignment = {
+      sizeLabel: pOverlaySize,
+      url: pOverlayUrl,
+      x: Number(pOverlayX),
+      y: Number(pOverlayY),
+      width: Number(pOverlayWidth),
+      height: Number(pOverlayHeight),
+      rotation: 0,
+    };
+    setPOverlayAlignments((previous) => [
+      ...previous.filter((item) => item.sizeLabel !== pOverlaySize),
+      alignment,
+    ]);
+  };
+
   const resetProductForm = () => {
     setEditingId(null);
     setPTitle('');
@@ -107,6 +151,17 @@ export const SellerDashboardPage: React.FC = () => {
     setPDiscountPrice('1499');
     setPDesc('');
     setPImages(['/images/poshak-royal-maroon.jpg']);
+    setPFabric('Pure Banarasi Silk');
+    setPColors('Royal Maroon, Antique Gold');
+    setPMaterial('Zardozi & Pearls');
+    setPOverlayUrl('');
+    setPOverlayLayer('poshak');
+    setPOverlaySize('Size 4');
+    setPOverlayX('0');
+    setPOverlayY('0');
+    setPOverlayWidth('100');
+    setPOverlayHeight('100');
+    setPOverlayAlignments([]);
   };
 
   const handleSaveProduct = async (e: React.FormEvent) => {
@@ -118,6 +173,8 @@ export const SellerDashboardPage: React.FC = () => {
       price: Number(pPrice),
       discountPrice: Number(pDiscountPrice),
       fabric: pFabric,
+      availableColors: pColors.split(',').map((color) => color.trim()).filter(Boolean),
+      color: pColors,
       material: pMaterial,
       description: pDesc,
       images: pImages,
@@ -126,6 +183,27 @@ export const SellerDashboardPage: React.FC = () => {
         { sizeLabel: 'Size 4', measurements: 'Height 4.5 in', priceAdjustment: 0, stock: Number(pStock4) },
         { sizeLabel: 'Size 6', measurements: 'Height 6.5 in', priceAdjustment: 160, stock: Number(pStock6) },
       ],
+      tryOnAsset: pOverlayUrl
+        ? {
+            url: pOverlayUrl,
+            layer: pOverlayLayer,
+            color: pColors.split(',')[0]?.trim(),
+            alignments: [
+              ...pOverlayAlignments.filter((alignment) => alignment.sizeLabel !== pOverlaySize),
+              {
+                sizeLabel: pOverlaySize,
+                url: pOverlayUrl,
+                x: Number(pOverlayX),
+                y: Number(pOverlayY),
+                width: Number(pOverlayWidth),
+                height: Number(pOverlayHeight),
+                rotation: 0,
+              },
+            ],
+          }
+        : editingId
+        ? null
+        : undefined,
     };
 
     try {
@@ -157,9 +235,19 @@ export const SellerDashboardPage: React.FC = () => {
     setPPrice(String(p.price));
     setPDiscountPrice(String(p.discountPrice));
     setPFabric(p.fabric);
+    setPColors(p.availableColors?.join(', ') || p.color || '');
     setPMaterial(p.material);
     setPDesc(p.description);
     setPImages(p.images);
+    setPOverlayUrl(p.tryOnAsset?.url || '');
+    setPOverlayLayer(p.tryOnAsset?.layer || 'poshak');
+    const alignment = p.tryOnAsset?.alignments?.[0];
+    setPOverlaySize(alignment?.sizeLabel || 'Size 4');
+    setPOverlayX(String(alignment?.x ?? 0));
+    setPOverlayY(String(alignment?.y ?? 0));
+    setPOverlayWidth(String(alignment?.width ?? 100));
+    setPOverlayHeight(String(alignment?.height ?? 100));
+    setPOverlayAlignments(p.tryOnAsset?.alignments || []);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -363,6 +451,130 @@ export const SellerDashboardPage: React.FC = () => {
                   className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E4] border border-[#C49A50]/40 text-sm"
                 />
                 <input
+                  placeholder="Available colours (comma separated)"
+                  value={pColors}
+                  onChange={(e) => setPColors(e.target.value)}
+                  className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E4] border border-[#C49A50]/40 text-sm"
+                />
+              </div>
+              <div>
+                <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F7F0E4] border border-dashed border-[#702B38] text-xs font-semibold text-[#702B38]">
+                  <Upload className="w-4 h-4" /> Upload product image
+                  <input type="file" accept="image/*" onChange={handleUploadProductImage} className="hidden" />
+                </label>
+                {pImages[0] && (
+                  <SacredImage src={pImages[0]} alt="" className="ml-3 inline-block w-11 h-11 rounded-lg object-cover border border-[#C49A50]" />
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-[#C49A50]/40 bg-[#F7F0E4] p-4 space-y-3">
+                <div>
+                  <p className="text-sm font-bold text-[#702B38]">Optional virtual try-on overlay</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#735847]">
+                    Use a transparent PNG or WebP aligned per size to a neutral idol base. The current base already
+                    includes shringar, so true try-on stays disabled until a neutral base is installed; submitted
+                    overlays still require admin approval.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="cursor-pointer inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FCF8F1] border border-dashed border-[#702B38] text-xs font-semibold text-[#702B38]">
+                    <Upload className="w-3.5 h-3.5" /> {pOverlayUrl ? 'Replace overlay' : 'Upload transparent overlay'}
+                    <input type="file" accept="image/png,image/webp" onChange={handleUploadTryOnAsset} className="hidden" />
+                  </label>
+                  {pOverlayUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setPOverlayUrl('')}
+                      className="px-3 py-2 rounded-xl border border-[#C49A50]/50 text-xs font-semibold text-[#702B38]"
+                    >
+                      Remove overlay
+                    </button>
+                  )}
+                  {pOverlayUrl && <span className="text-[11px] font-semibold text-[#176B68]">Ready for admin review</span>}
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <label className="text-[10px] font-semibold text-[#735847]">
+                    Body layer
+                    <select
+                      value={pOverlayLayer}
+                      onChange={(e) => setPOverlayLayer(e.target.value as TryOnLayer)}
+                      className="mt-1 w-full rounded-lg border border-[#C49A50]/45 bg-[#FCF8F1] px-2 py-2 text-xs"
+                    >
+                      {['poshak', 'necklace', 'earrings', 'mukut', 'morpankh', 'bansuri', 'mala', 'ornament'].map((layer) => (
+                        <option key={layer} value={layer}>{layer}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="text-[10px] font-semibold text-[#735847]">
+                    Idol size
+                    <select
+                      value={pOverlaySize}
+                      onChange={(e) => {
+                        const nextSize = e.target.value;
+                        setPOverlaySize(nextSize);
+                        const saved = pOverlayAlignments.find((alignment) => alignment.sizeLabel === nextSize);
+                        if (saved) {
+                          setPOverlayX(String(saved.x));
+                          setPOverlayY(String(saved.y));
+                          setPOverlayWidth(String(saved.width));
+                          setPOverlayHeight(String(saved.height));
+                          if (saved.url) setPOverlayUrl(saved.url);
+                        }
+                      }}
+                      className="mt-1 w-full rounded-lg border border-[#C49A50]/45 bg-[#FCF8F1] px-2 py-2 text-xs"
+                    >
+                      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((size) => (
+                        <option key={size}>Size {size}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {[
+                    { label: 'X (%)', value: pOverlayX, onChange: setPOverlayX },
+                    { label: 'Y (%)', value: pOverlayY, onChange: setPOverlayY },
+                    { label: 'Width (%)', value: pOverlayWidth, onChange: setPOverlayWidth },
+                    { label: 'Height (%)', value: pOverlayHeight, onChange: setPOverlayHeight },
+                  ].map(({ label, value, onChange }) => (
+                    <label key={label} className="text-[10px] font-semibold text-[#735847]">
+                      {label}
+                      <input
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={value}
+                        onChange={(e) => onChange(e.target.value)}
+                        className="mt-1 w-full rounded-lg border border-[#C49A50]/45 bg-[#FCF8F1] px-2 py-2 text-xs"
+                      />
+                    </label>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={saveOverlayAlignment}
+                  className="w-full rounded-xl border border-[#176B68]/50 bg-[#FCF8F1] px-3 py-2 text-[11px] font-bold text-[#176B68]"
+                >
+                  Save alignment for {pOverlaySize}
+                </button>
+                {pOverlayAlignments.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {pOverlayAlignments.map((alignment) => (
+                      <span key={alignment.sizeLabel} className="inline-flex items-center gap-1 rounded-full bg-[#176B68]/10 px-2.5 py-1 text-[10px] font-semibold text-[#176B68]">
+                        {alignment.sizeLabel}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${alignment.sizeLabel} overlay alignment`}
+                          onClick={() => setPOverlayAlignments((previous) => previous.filter((item) => item.sizeLabel !== alignment.sizeLabel))}
+                          className="text-[#702B38]"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <input
                   placeholder="Material / Craft"
                   value={pMaterial}
                   onChange={(e) => setPMaterial(e.target.value)}
@@ -393,13 +605,6 @@ export const SellerDashboardPage: React.FC = () => {
                 onChange={(e) => setPDesc(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E4] border border-[#C49A50]/40 text-sm"
               />
-              <div className="flex items-center gap-3">
-                <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F7F0E4] border border-dashed border-[#702B38] text-xs font-semibold text-[#702B38]">
-                  <Upload className="w-4 h-4" /> Upload Image
-                  <input type="file" accept="image/*" onChange={handleUploadProductImage} className="hidden" />
-                </label>
-                <SacredImage src={pImages[0]} alt="" className="w-11 h-11 rounded-lg object-cover border border-[#C49A50]" />
-              </div>
               <div className="flex gap-2">
                 <button
                   type="submit"
@@ -436,6 +641,11 @@ export const SellerDashboardPage: React.FC = () => {
                     <p className="text-xs text-[#735847]">
                       {formatINR(p.discountPrice)} • {p.categorySlug} • Sold: {p.soldCount}
                     </p>
+                    {p.tryOnAsset && (
+                      <p className="mt-1 text-[10px] font-semibold text-[#176B68]">
+                        Try-on overlay: {p.tryOnAsset.approvalStatus}
+                      </p>
+                    )}
                   </div>
                   <button onClick={() => handleEditClick(p)} className="p-2 text-[#176B68] hover:bg-[#EDE2CF] rounded-lg">
                     <Edit3 className="w-4 h-4" />

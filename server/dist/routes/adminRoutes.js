@@ -85,6 +85,27 @@ router.put('/products/:id/approval', async (req, res, next) => {
         next(err);
     }
 });
+// PUT /api/admin/products/:id/try-on-approval
+router.put('/products/:id/try-on-approval', async (req, res, next) => {
+    try {
+        const approvalStatus = req.body.approvalStatus;
+        if (!['pending', 'approved', 'rejected'].includes(approvalStatus)) {
+            return res.status(400).json({ message: 'Valid try-on asset approval status is required' });
+        }
+        const product = await Product_1.Product.findById(req.params.id);
+        if (!product)
+            return res.status(404).json({ message: 'Product not found' });
+        if (!product.tryOnAsset)
+            return res.status(400).json({ message: 'Product has no try-on asset to review' });
+        product.tryOnAsset.approvalStatus = approvalStatus;
+        product.tryOnAsset.reviewedAt = approvalStatus === 'pending' ? undefined : new Date();
+        await product.save();
+        res.json({ product });
+    }
+    catch (err) {
+        next(err);
+    }
+});
 // PUT /api/admin/users/:id/status
 router.put('/users/:id/status', async (req, res, next) => {
     try {

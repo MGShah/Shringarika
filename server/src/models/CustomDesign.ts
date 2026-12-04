@@ -1,5 +1,12 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
+export interface ICustomDesignProduct {
+  product: mongoose.Types.ObjectId;
+  sizeLabel: string;
+  quantity: number;
+  color?: string;
+}
+
 export interface ICustomDesign extends Document {
   user: mongoose.Types.ObjectId;
   seller?: mongoose.Types.ObjectId;
@@ -24,6 +31,7 @@ export interface ICustomDesign extends Document {
   bansuriStyle: string;
   pichwaiBackground: string;
   festivalOccasion: string;
+  selectedProducts: ICustomDesignProduct[];
   referenceImages: string[];
   notes: string;
   estimatedPrice: number;
@@ -58,6 +66,14 @@ const customDesignSchema = new Schema<ICustomDesign>(
     bansuriStyle: { type: String, default: 'None' },
     pichwaiBackground: { type: String, default: 'None' },
     festivalOccasion: { type: String, default: 'Daily Seva' },
+    selectedProducts: [
+      {
+        product: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
+        sizeLabel: { type: String, required: true },
+        quantity: { type: Number, min: 1, default: 1 },
+        color: String,
+      },
+    ],
     referenceImages: [{ type: String }],
     notes: { type: String, default: '' },
     estimatedPrice: { type: Number, required: true, min: 0 },

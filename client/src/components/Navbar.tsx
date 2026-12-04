@@ -8,7 +8,6 @@ import {
   Menu,
   X,
   Globe,
-  Sparkles,
   LogOut,
   LayoutDashboard,
 } from 'lucide-react';
@@ -74,7 +73,6 @@ export const Navbar: React.FC = () => {
     { label: t('jewellery'), to: '/category/jewellery-ornaments' },
     { label: t('shringar'), to: '/category/complete-shringar-sets' },
     { label: t('festivals'), to: '/festivals' },
-    { label: t('designOwn'), to: '/design-your-own', highlight: true },
     { label: t('becomeSeller'), to: '/become-seller' },
   ];
 
@@ -102,22 +100,22 @@ export const Navbar: React.FC = () => {
       <div className="sacred-border-top h-1.5 w-full opacity-80" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between h-16 gap-3">
+        <div className="flex items-center justify-between h-16 gap-2 sm:gap-3">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
             <MorpankhIcon className="w-8 h-8 transition-transform duration-300 group-hover:scale-105" />
             <div className="leading-none">
-              <span className="font-display text-lg sm:text-2xl font-bold tracking-wider text-[#702B38]">
+              <span className="font-display text-base sm:text-2xl font-bold tracking-wider text-[#702B38]">
                 SHRINGARIKA
               </span>
-              <span className="block text-[10px] sm:text-[11px] font-devanagari tracking-widest text-[#C49A50] font-semibold">
+              <span className="hidden text-[10px] font-devanagari font-semibold tracking-widest text-[#C49A50] sm:block sm:text-[11px]">
                 श्रृंगारिका • वृंदावन
               </span>
             </div>
           </Link>
 
           {/* Search Bar (Tablet & Desktop) */}
-          <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md mx-4">
+          <form onSubmit={handleSearch} className="hidden lg:flex flex-1 max-w-md mx-4">
             <div className="relative w-full">
               <input
                 type="text"
@@ -137,11 +135,11 @@ export const Navbar: React.FC = () => {
           </form>
 
           {/* Right Action Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex items-center gap-0.5 sm:gap-2.5">
             {/* Language Switcher */}
             <button
               onClick={toggleLang}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[#C49A50]/55 bg-[#F7F0E4] text-xs font-semibold text-[#702B38] hover:bg-[#EDE2CF] transition"
+              className="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[#C49A50]/55 bg-[#F7F0E4] text-xs font-semibold text-[#702B38] hover:bg-[#EDE2CF] transition lg:flex"
               title="Switch Hindi / English"
             >
               <Globe className="w-3.5 h-3.5 text-[#176B68]" />
@@ -151,7 +149,7 @@ export const Navbar: React.FC = () => {
             {/* Wishlist */}
             <Link
               to={user ? '/dashboard?tab=wishlist' : '/auth'}
-              className="relative p-2 rounded-full text-[#493326] hover:bg-[#EDE2CF] transition"
+              className="relative p-1.5 rounded-full text-[#493326] hover:bg-[#EDE2CF] transition sm:p-2"
               aria-label="Wishlist"
             >
               <Heart className="w-5 h-5" />
@@ -165,7 +163,7 @@ export const Navbar: React.FC = () => {
             {/* Cart */}
             <Link
               to="/cart"
-              className="relative p-2 rounded-full text-[#493326] hover:bg-[#EDE2CF] transition"
+              className="relative p-1.5 rounded-full text-[#493326] hover:bg-[#EDE2CF] transition sm:p-2"
               aria-label="Shopping Cart"
             >
               <ShoppingBag className="w-5 h-5" />
@@ -204,14 +202,6 @@ export const Navbar: React.FC = () => {
                         ? 'Seller Studio'
                         : 'My Seva & Orders'}
                     </Link>
-                    <Link
-                      to="/design-your-own"
-                      onClick={() => setProfileMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#493326] hover:bg-[#F7F0E4]"
-                    >
-                      <Sparkles className="w-4 h-4 text-[#C49A50]" />
-                      Custom Kanha Studio
-                    </Link>
                     <button
                       onClick={() => {
                         logout();
@@ -229,7 +219,7 @@ export const Navbar: React.FC = () => {
             ) : (
               <Link
                 to="/auth"
-                className="px-4 py-1.5 rounded-full bg-[#702B38] text-[#F7F0E4] text-xs sm:text-sm font-semibold hover:bg-[#521D27] transition shadow-sm"
+                className="hidden px-4 py-1.5 rounded-full bg-[#702B38] text-[#F7F0E4] text-xs sm:text-sm font-semibold hover:bg-[#521D27] transition shadow-sm lg:inline-flex"
               >
                 Login
               </Link>
@@ -238,7 +228,7 @@ export const Navbar: React.FC = () => {
             {/* Mobile Toggle */}
             <button
               onClick={() => setMobileOpen((v) => !v)}
-              className="lg:hidden p-2 rounded-lg text-[#702B38] hover:bg-[#EDE2CF]"
+              className="lg:hidden p-1.5 rounded-lg text-[#702B38] hover:bg-[#EDE2CF] sm:p-2"
               aria-label="Toggle Menu"
               aria-expanded={mobileOpen}
             >
@@ -256,17 +246,12 @@ export const Navbar: React.FC = () => {
               <Link
                 key={item.to}
                 to={item.to}
-                className={
-                  item.highlight
-                    ? 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#176B68] text-[#F7F0E4] hover:bg-[#0F4D4B] transition text-xs font-semibold shadow-sm'
-                    : `relative py-0.5 transition-colors whitespace-nowrap ${
-                        isActive
-                          ? 'text-[#702B38] font-semibold after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:bg-[#C49A50] after:rounded-full'
-                          : 'text-[#493326] hover:text-[#702B38]'
-                      }`
-                }
+                className={`relative whitespace-nowrap py-0.5 transition-colors ${
+                  isActive
+                    ? 'font-semibold text-[#702B38] after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-[#C49A50]'
+                    : 'text-[#493326] hover:text-[#702B38]'
+                }`}
               >
-                {item.highlight && <Sparkles className="w-3.5 h-3.5 text-[#DFC07D]" />}
                 {item.label}
               </Link>
             );
@@ -277,7 +262,26 @@ export const Navbar: React.FC = () => {
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="lg:hidden border-t border-[#C49A50]/35 bg-[#FCF8F1] px-4 py-4 space-y-3 shadow-lg">
-          <form onSubmit={handleSearch} className="relative md:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <button
+              onClick={toggleLang}
+              className="flex items-center gap-1.5 rounded-full border border-[#C49A50]/55 bg-[#F7F0E4] px-3 py-2 text-xs font-semibold text-[#702B38]"
+              title="Switch Hindi / English"
+            >
+              <Globe className="h-3.5 w-3.5 text-[#176B68]" />
+              {lang === 'en' ? 'EN / हिं' : 'हिं / EN'}
+            </button>
+            {!user && (
+              <Link
+                to="/auth"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-full bg-[#702B38] px-4 py-2 text-xs font-semibold text-[#F7F0E4]"
+              >
+                Login
+              </Link>
+            )}
+          </div>
+          <form onSubmit={handleSearch} className="relative">
             <input
               type="text"
               value={searchQuery}
@@ -297,15 +301,12 @@ export const Navbar: React.FC = () => {
                   key={item.to}
                   to={item.to}
                   onClick={() => setMobileOpen(false)}
-                  className={`px-3.5 py-2.5 rounded-xl text-sm font-medium border transition flex items-center gap-1.5 ${
-                    item.highlight
-                      ? 'bg-[#176B68] text-[#F7F0E4] border-[#176B68]'
-                      : isActive
-                      ? 'bg-[#702B38] text-[#F7F0E4] border-[#702B38]'
-                      : 'bg-[#F7F0E4] text-[#493326] border-[#C49A50]/25 hover:bg-[#EDE2CF]'
+                  className={`flex items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${
+                    isActive
+                      ? 'border-[#702B38] bg-[#702B38] text-[#F7F0E4]'
+                      : 'border-[#C49A50]/25 bg-[#F7F0E4] text-[#493326] hover:bg-[#EDE2CF]'
                   }`}
                 >
-                  {item.highlight && <Sparkles className="w-3.5 h-3.5 text-[#DFC07D] shrink-0" />}
                   <span className="truncate">{item.label}</span>
                 </Link>
               );

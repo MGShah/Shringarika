@@ -14,7 +14,8 @@ router.post('/', auth_1.authenticate, upload_1.upload.single('image'), async (re
         if (!req.file) {
             return res.status(400).json({ message: 'No image file provided' });
         }
-        const result = await (0, cloudinary_1.uploadImageAsset)(req.file.path, req.file.filename);
+        const folder = req.body.assetType === 'try-on' ? 'shringarika/try-on-assets' : 'shringarika';
+        const result = await (0, cloudinary_1.uploadImageAsset)(req.file.path, req.file.filename, folder);
         res.status(201).json(result);
     }
     catch (err) {

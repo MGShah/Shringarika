@@ -233,8 +233,13 @@ export const CheckoutPage: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-[#493326] truncate">{item.title}</p>
                     <p className="text-xs text-[#735847]">
-                      {item.sizeLabel} × {item.quantity}
+                      {item.sizeLabel}{item.color ? ` · ${item.color}` : ''} × {item.quantity}
                     </p>
+                    {item.customDesignTitle && (
+                      <p className="text-[10px] font-semibold text-[#176B68]">
+                        Part of “{item.customDesignTitle}”
+                      </p>
+                    )}
                   </div>
                   <span className="font-semibold text-[#702B38]">{formatINR(item.unitPrice * item.quantity)}</span>
                 </div>

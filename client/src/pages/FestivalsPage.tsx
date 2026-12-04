@@ -76,14 +76,6 @@ export const FestivalsPage: React.FC = () => {
               <p className="text-sm sm:text-base text-[#F7F0E4]/90 leading-relaxed">
                 {lang === 'hi' ? activeFest.descriptionHi : activeFest.description}
               </p>
-              <div className="pt-2">
-                <Link
-                  to="/design-your-own"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FCF8F1]/15 border border-[#DFC07D]/60 text-[#F7F0E4] text-xs font-semibold hover:bg-[#FCF8F1]/25 transition"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-[#DFC07D]" /> Customize {activeFest.name} Look
-                </Link>
-              </div>
             </div>
             <div className="lg:col-span-6">
               <SacredImage

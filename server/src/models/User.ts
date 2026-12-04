@@ -8,6 +8,7 @@ export interface ISavedMeasurement {
   heightInches?: number;
   chestInches?: number;
   waistInches?: number;
+  shoulderInches?: number;
   notes?: string;
 }
 
@@ -46,6 +47,7 @@ const savedMeasurementSchema = new Schema<ISavedMeasurement>({
   heightInches: Number,
   chestInches: Number,
   waistInches: Number,
+  shoulderInches: Number,
   notes: String,
 });
 

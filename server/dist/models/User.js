@@ -45,6 +45,7 @@ const savedMeasurementSchema = new mongoose_1.Schema({
     heightInches: Number,
     chestInches: Number,
     waistInches: Number,
+    shoulderInches: Number,
     notes: String,
 });
 const addressSchema = new mongoose_1.Schema({

@@ -39,11 +39,13 @@ const cartItemSchema = new mongoose_1.Schema({
     itemType: { type: String, enum: ['product', 'custom_design'], default: 'product' },
     product: { type: mongoose_1.Schema.Types.ObjectId, ref: 'Product' },
     customDesign: { type: mongoose_1.Schema.Types.ObjectId, ref: 'CustomDesign' },
+    customDesignTitle: String,
     seller: { type: mongoose_1.Schema.Types.ObjectId, ref: 'SellerProfile' },
     sellerName: { type: String, default: 'Shringarika Atelier' },
     title: { type: String, required: true },
     image: { type: String, required: true },
     sizeLabel: { type: String, default: 'Size 4' },
+    color: String,
     quantity: { type: Number, required: true, min: 1, default: 1 },
     unitPrice: { type: Number, required: true, min: 0 },
 });

@@ -2,11 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Sparkles,
   Store,
   Star,
   ShieldCheck,
-  Palette,
   Award,
   MapPin,
   Quote,
@@ -115,13 +113,6 @@ export const HomePage: React.FC = () => {
                 >
                   {t('exploreCollection')}
                   <ArrowRight className="w-4 h-4 text-[#DFC07D]" />
-                </Link>
-                <Link
-                  to="/design-your-own"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#176B68] text-[#F7F0E4] font-semibold text-sm shadow-sm hover:bg-[#0F4D4B] transition"
-                >
-                  <Sparkles className="w-4 h-4 text-[#DFC07D]" />
-                  {t('customizeKanha')}
                 </Link>
                 <Link
                   to="/become-seller"
@@ -245,52 +236,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ================= 3. DESIGN YOUR OWN KANHA BANNER ================= */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-        <div className="rounded-3xl overflow-hidden bg-gradient-to-r from-[#702B38] via-[#5B212C] to-[#176B68] text-[#F7F0E4] border border-[#C49A50]/65 shadow-sacred">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-7 p-8 sm:p-12 space-y-5">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#C49A50]/20 border border-[#C49A50]/60 text-[#DFC07D] text-xs font-semibold">
-                <Palette className="w-4 h-4" /> Interactive Customization Studio
-              </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold leading-tight">
-                Design Your Own Kanha Shringar
-              </h2>
-              <p className="text-[#F7F0E4]/85 text-sm sm:text-base leading-relaxed max-w-xl">
-                Choose your Thakur Ji’s exact idol size (Size 0 to 12 or custom inch measurements), select pure silk or velvet, pick zardozi or gota embroidery, match mukut, bansuri &amp; pichwai backdrop, preview live, and send directly to our Vrindavan karigars.
-              </p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-[#DFC07D] pt-1">
-                <div className="rounded-xl bg-black/15 px-3 py-2.5 border border-[#C49A50]/30 text-center">
-                  Size 0 – 12 &amp; Custom
-                </div>
-                <div className="rounded-xl bg-black/15 px-3 py-2.5 border border-[#C49A50]/30 text-center">
-                  Live Visual Preview
-                </div>
-                <div className="rounded-xl bg-black/15 px-3 py-2.5 border border-[#C49A50]/30 text-center col-span-2 sm:col-span-1">
-                  Dynamic Price Quote
-                </div>
-              </div>
-              <div className="pt-2">
-                <Link
-                  to="/design-your-own"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#C49A50] text-[#493326] font-bold text-sm hover:bg-[#DFC07D] transition shadow-gold"
-                >
-                  <Sparkles className="w-4 h-4" /> Open Customization Studio
-                </Link>
-              </div>
-            </div>
-            <div className="lg:col-span-5 h-full">
-              <SacredImage
-                src="/images/poshak-designer-peacock.jpg"
-                alt="Custom Peacock Teal Kanha Poshak Studio"
-                className="w-full h-72 lg:h-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ================= 4. FESTIVAL SPECIAL COLLECTIONS ================= */}
+      {/* ================= 3. FESTIVAL SPECIAL COLLECTIONS ================= */}
       <section className="bg-[#EDE2CF]/60 border-y border-[#C49A50]/30 py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <LotusDivider
@@ -331,7 +277,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ================= 5. COMPLETE SHRINGAR SETS ================= */}
+      {/* ================= 4. COMPLETE SHRINGAR SETS ================= */}
       <section className="vrindavan-jaali-bg py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <LotusDivider
@@ -349,7 +295,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ================= 6. HANDMADE BY VRINDAVAN ARTISANS ================= */}
+      {/* ================= 5. HANDMADE BY VRINDAVAN ARTISANS ================= */}
       <section className="bg-[#FCF8F1] border-y border-[#C49A50]/30 py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-12">
@@ -386,7 +332,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ================= 7. NEW ARRIVALS ================= */}
+      {/* ================= 6. NEW ARRIVALS ================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
         <LotusDivider
           eyebrow="Fresh From The Loom"
@@ -400,7 +346,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ================= 8. FEATURED SELLERS ================= */}
+      {/* ================= 7. FEATURED SELLERS ================= */}
       <section className="bg-[#EDE2CF]/55 border-y border-[#C49A50]/30 py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <LotusDivider
@@ -451,7 +397,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ================= 9. CUSTOMER REVIEWS ================= */}
+      {/* ================= 8. CUSTOMER REVIEWS ================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
         <LotusDivider
           eyebrow="Devotee Testimonials"
@@ -487,7 +433,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ================= 10. BECOME A SELLER BANNER ================= */}
+      {/* ================= 9. BECOME A SELLER BANNER ================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
         <div className="rounded-3xl bg-[#176B68] text-[#F7F0E4] p-8 sm:p-12 border border-[#C49A50]/65 shadow-sacred flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="space-y-3 max-w-2xl text-center lg:text-left">
@@ -510,7 +456,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* ================= 11. ABOUT SHRINGARIKA ================= */}
+      {/* ================= 10. ABOUT SHRINGARIKA ================= */}
       <section className="bg-[#FCF8F1] border-t border-[#C49A50]/30 py-14 sm:py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
           <LotusDivider title={t('aboutTitle')} />

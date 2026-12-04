@@ -74,6 +74,19 @@ export const AdminDashboardPage: React.FC = () => {
     }
   };
 
+  const updateTryOnApproval = async (id: string, approvalStatus: string) => {
+    try {
+      await apiRequest(`/admin/products/${id}/try-on-approval`, {
+        method: 'PUT',
+        body: JSON.stringify({ approvalStatus }),
+      });
+      showToast(`Try-on asset ${approvalStatus}`);
+      loadOverview();
+    } catch (err: any) {
+      showToast(err.message, 'error');
+    }
+  };
+
   const toggleUserStatus = async (id: string, isActive: boolean) => {
     try {
       await apiRequest(`/admin/users/${id}/status`, {
@@ -286,6 +299,11 @@ export const AdminDashboardPage: React.FC = () => {
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <SacredImage src={p.images?.[0]} alt="" className="w-14 h-14 rounded-xl object-cover shrink-0" />
+                  {p.tryOnAsset && (
+                    <div className="h-14 w-14 shrink-0 rounded-xl border border-[#C49A50]/40 bg-white p-1" title={`${p.tryOnAsset.layer} overlay`}>
+                      <img src={p.tryOnAsset.url} alt="Try-on overlay" className="h-full w-full object-contain" />
+                    </div>
+                  )}
                   <div className="min-w-0">
                     <p className="font-display font-bold text-[#702B38] truncate">{p.title}</p>
                     <p className="text-xs text-[#735847]">
@@ -293,15 +311,34 @@ export const AdminDashboardPage: React.FC = () => {
                     </p>
                   </div>
                 </div>
-                <select
-                  value={p.approvalStatus}
-                  onChange={(e) => updateProductApproval(p._id, e.target.value)}
-                  className="px-3 py-1.5 rounded-xl bg-[#F7F0E4] border border-[#C49A50]/45 text-xs font-semibold"
-                >
-                  <option value="pending">Pending</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
-                </select>
+                <div className="flex flex-col gap-1.5 shrink-0">
+                  <label className="text-[10px] font-semibold text-[#735847]">
+                    Product
+                    <select
+                      value={p.approvalStatus}
+                      onChange={(e) => updateProductApproval(p._id, e.target.value)}
+                      className="ml-1 px-2 py-1.5 rounded-xl bg-[#F7F0E4] border border-[#C49A50]/45 text-xs font-semibold"
+                    >
+                      <option value="pending">Pending</option>
+                      <option value="approved">Approved</option>
+                      <option value="rejected">Rejected</option>
+                    </select>
+                  </label>
+                  {p.tryOnAsset && (
+                    <label className="text-[10px] font-semibold text-[#735847]">
+                      Try-on overlay
+                      <select
+                        value={p.tryOnAsset.approvalStatus}
+                        onChange={(e) => updateTryOnApproval(p._id, e.target.value)}
+                        className="ml-1 px-2 py-1.5 rounded-xl bg-[#F7F0E4] border border-[#C49A50]/45 text-xs font-semibold"
+                      >
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                      </select>
+                    </label>
+                  )}
+                </div>
               </div>
             ))}
           </div>

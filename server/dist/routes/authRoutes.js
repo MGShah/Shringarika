@@ -134,11 +134,11 @@ router.put('/profile', auth_1.authenticate, async (req, res, next) => {
 // POST /api/auth/measurements
 router.post('/measurements', auth_1.authenticate, async (req, res, next) => {
     try {
-        const { label, idolSize, heightInches, chestInches, waistInches, notes } = req.body;
+        const { label, idolSize, heightInches, chestInches, waistInches, shoulderInches, notes } = req.body;
         const user = await User_1.User.findById(req.user._id);
         if (!user)
             return res.status(404).json({ message: 'User not found' });
-        user.savedMeasurements.push({ label, idolSize, heightInches, chestInches, waistInches, notes });
+        user.savedMeasurements.push({ label, idolSize, heightInches, chestInches, waistInches, shoulderInches, notes });
         await user.save();
         res.status(201).json({ savedMeasurements: user.savedMeasurements });
     }

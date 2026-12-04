@@ -9,6 +9,7 @@ const razorpay_1 = __importDefault(require("razorpay"));
 const Order_1 = require("../models/Order");
 const Cart_1 = require("../models/Cart");
 const Product_1 = require("../models/Product");
+const CustomDesign_1 = require("../models/CustomDesign");
 const SellerProfile_1 = require("../models/SellerProfile");
 const auth_1 = require("../middleware/auth");
 const env_1 = require("../config/env");
@@ -87,6 +88,39 @@ router.post('/', auth_1.authenticate, async (req, res, next) => {
         if (sourceItems.length === 0) {
             return res.status(400).json({ message: 'Your cart is empty' });
         }
+        const stockRequirements = new Map();
+        const designIds = new Set();
+        for (const item of sourceItems) {
+            if (item.customDesign)
+                designIds.add(String(item.customDesign));
+            if (item.itemType === 'custom_design' || !item.product)
+                continue;
+            const key = `${String(item.product)}:${item.sizeLabel}`;
+            const current = stockRequirements.get(key);
+            stockRequirements.set(key, {
+                productId: String(item.product),
+                sizeLabel: item.sizeLabel,
+                quantity: (current?.quantity || 0) + (Number(item.quantity) || 1),
+            });
+        }
+        const [designs, products] = await Promise.all([
+            CustomDesign_1.CustomDesign.find({ _id: { $in: Array.from(designIds) } }).lean(),
+            Product_1.Product.find({ _id: { $in: Array.from(stockRequirements.values()).map((item) => item.productId) } }),
+        ]);
+        const designById = new Map(designs.map((design) => [String(design._id), design]));
+        const productById = new Map(products.map((product) => [String(product._id), product]));
+        for (const requirement of stockRequirements.values()) {
+            const product = productById.get(requirement.productId);
+            if (!product || product.approvalStatus !== 'approved') {
+                return res.status(409).json({ message: 'A product in your cart is no longer available' });
+            }
+            const variant = product.sizeVariants.find((size) => size.sizeLabel === requirement.sizeLabel);
+            if (!variant || variant.stock < requirement.quantity) {
+                return res.status(409).json({
+                    message: `${product.title} no longer has enough stock for ${requirement.sizeLabel}`,
+                });
+            }
+        }
         const fallbackSeller = await SellerProfile_1.SellerProfile.findOne({ verificationStatus: 'approved' });
         const orderItems = [];
         let subtotal = 0;
@@ -105,11 +139,31 @@ router.post('/', auth_1.authenticate, async (req, res, next) => {
                 itemType: item.itemType || 'product',
                 product: item.product,
                 customDesign: item.customDesign,
+                customDesignSnapshot: item.customDesign
+                    ? designById.get(String(item.customDesign))
+                        ? {
+                            title: designById.get(String(item.customDesign)).title,
+                            krishnaType: designById.get(String(item.customDesign)).krishnaType,
+                            idolMaterial: designById.get(String(item.customDesign)).idolMaterial,
+                            idolSize: designById.get(String(item.customDesign)).idolSize,
+                            customMeasurements: designById.get(String(item.customDesign)).customMeasurements,
+                            fabric: designById.get(String(item.customDesign)).fabric,
+                            primaryColor: designById.get(String(item.customDesign)).primaryColor,
+                            secondaryColor: designById.get(String(item.customDesign)).secondaryColor,
+                            pattern: designById.get(String(item.customDesign)).pattern,
+                            embroidery: designById.get(String(item.customDesign)).embroidery,
+                            poshakStyle: designById.get(String(item.customDesign)).poshakStyle,
+                            festivalOccasion: designById.get(String(item.customDesign)).festivalOccasion,
+                            selectedProducts: designById.get(String(item.customDesign)).selectedProducts,
+                        }
+                        : undefined
+                    : undefined,
                 seller: sellerDoc?._id || item.seller,
                 sellerName: sellerDoc?.storeName || item.sellerName || 'Shringarika Atelier',
                 title: item.title,
                 image: item.image,
                 sizeLabel: item.sizeLabel || 'Size 4',
+                color: item.color,
                 quantity: qty,
                 unitPrice,
                 subtotal: itemSubtotal,
@@ -117,24 +171,19 @@ router.post('/', auth_1.authenticate, async (req, res, next) => {
                 sellerEarning,
                 itemStatus: 'confirmed',
             });
-            // Inventory update and seller metrics
-            if (item.itemType !== 'custom_design' && item.product) {
-                const prod = await Product_1.Product.findById(item.product);
-                if (prod) {
-                    prod.soldCount += qty;
-                    const variant = prod.sizeVariants.find((v) => v.sizeLabel === item.sizeLabel);
-                    if (variant) {
-                        variant.stock = Math.max(0, variant.stock - qty);
-                    }
-                    await prod.save();
-                }
-            }
             if (sellerDoc) {
                 sellerDoc.totalSales += qty;
                 sellerDoc.totalEarnings += sellerEarning;
                 sellerDoc.payoutBalance += sellerEarning;
                 await sellerDoc.save();
             }
+        }
+        for (const requirement of stockRequirements.values()) {
+            const product = productById.get(requirement.productId);
+            const variant = product.sizeVariants.find((size) => size.sizeLabel === requirement.sizeLabel);
+            product.soldCount += requirement.quantity;
+            variant.stock -= requirement.quantity;
+            await product.save();
         }
         const shippingFee = subtotal >= 1499 ? 0 : 79;
         const totalAmount = subtotal + shippingFee;

@@ -41,6 +41,27 @@ const sizeVariantSchema = new mongoose_1.Schema({
     priceAdjustment: { type: Number, default: 0 },
     stock: { type: Number, default: 10 },
 });
+const tryOnAlignmentSchema = new mongoose_1.Schema({
+    sizeLabel: { type: String, required: true },
+    url: String,
+    x: { type: Number, min: 0, max: 100, required: true },
+    y: { type: Number, min: 0, max: 100, required: true },
+    width: { type: Number, min: 1, max: 100, required: true },
+    height: { type: Number, min: 1, max: 100, required: true },
+    rotation: { type: Number, min: -180, max: 180, default: 0 },
+}, { _id: false });
+const tryOnAssetSchema = new mongoose_1.Schema({
+    url: { type: String, required: true },
+    layer: {
+        type: String,
+        enum: ['poshak', 'necklace', 'earrings', 'mukut', 'morpankh', 'bansuri', 'mala', 'ornament'],
+        required: true,
+    },
+    color: String,
+    approvalStatus: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
+    alignments: { type: [tryOnAlignmentSchema], default: [] },
+    reviewedAt: Date,
+}, { _id: false });
 const productSchema = new mongoose_1.Schema({
     seller: { type: mongoose_1.Schema.Types.ObjectId, ref: 'SellerProfile', required: true },
     sellerUser: { type: mongoose_1.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -60,7 +81,9 @@ const productSchema = new mongoose_1.Schema({
     material: { type: String, default: 'Zardozi, Kundan & Pearls' },
     craftType: { type: String, default: 'Handcrafted in Vrindavan' },
     color: { type: String, default: 'Royal Maroon & Gold' },
+    availableColors: [{ type: String }],
     sizeVariants: [sizeVariantSchema],
+    tryOnAsset: { type: tryOnAssetSchema, default: undefined },
     compatibleAccessories: [{ type: mongoose_1.Schema.Types.ObjectId, ref: 'Product' }],
     isHandmade: { type: Boolean, default: true },
     isBestseller: { type: Boolean, default: false },

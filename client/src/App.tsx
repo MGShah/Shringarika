@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -11,7 +11,6 @@ import { HomePage } from './pages/HomePage';
 import { ShopPage } from './pages/ShopPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { FestivalsPage } from './pages/FestivalsPage';
-import { DesignYourOwnPage } from './pages/DesignYourOwnPage';
 import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { AuthPage } from './pages/AuthPage';
@@ -42,7 +41,7 @@ function AppLayout() {
           <Route path="/category/:slug" element={<ShopPage />} />
           <Route path="/product/:idOrSlug" element={<ProductDetailPage />} />
           <Route path="/festivals" element={<FestivalsPage />} />
-          <Route path="/design-your-own" element={<DesignYourOwnPage />} />
+          <Route path="/design-your-own" element={<Navigate to="/shop" replace />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/auth" element={<AuthPage />} />

@@ -153,6 +153,9 @@ router.post('/', auth_1.authenticate, (0, auth_1.authorizeRoles)('seller', 'admi
             sellerUser: req.user._id,
             category: categoryDoc._id,
             categorySlug: categoryDoc.slug,
+            ...(req.body.tryOnAsset && {
+                tryOnAsset: { ...req.body.tryOnAsset, approvalStatus: 'pending', reviewedAt: undefined },
+            }),
             price,
             discountPrice,
             discountPercent,
@@ -176,6 +179,15 @@ router.put('/:id', auth_1.authenticate, (0, auth_1.authorizeRoles)('seller', 'ad
             return res.status(403).json({ message: 'You can only edit your own products' });
         }
         const updates = { ...req.body };
+        if (updates.tryOnAsset) {
+            updates.tryOnAsset = {
+                ...updates.tryOnAsset,
+                approvalStatus: 'pending',
+                reviewedAt: undefined,
+            };
+        }
+        delete updates.seller;
+        delete updates.sellerUser;
         if (updates.price !== undefined || updates.discountPrice !== undefined) {
             const p = Number(updates.price ?? product.price);
             const dp = Number(updates.discountPrice ?? product.discountPrice);

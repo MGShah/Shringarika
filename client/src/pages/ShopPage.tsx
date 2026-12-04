@@ -325,9 +325,6 @@ export const ShopPage: React.FC = () => {
                 <p className="font-display text-2xl font-bold text-[#702B38]">
                   No offerings matched your filters
                 </p>
-                <p className="text-sm text-[#735847] max-w-md mx-auto">
-                  Try clearing some filters or visit our Design Your Own studio to request a bespoke piece tailored for your Kanha Ji.
-                </p>
                 <div className="flex flex-wrap justify-center gap-3 pt-1">
                   <button
                     onClick={clearAllFilters}
@@ -335,12 +332,6 @@ export const ShopPage: React.FC = () => {
                   >
                     Clear All Filters
                   </button>
-                  <Link
-                    to="/design-your-own"
-                    className="px-5 py-2.5 rounded-full bg-[#176B68] text-[#F7F0E4] text-sm font-semibold"
-                  >
-                    Design Your Own
-                  </Link>
                 </div>
               </div>
             ) : (

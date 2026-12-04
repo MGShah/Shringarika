@@ -173,6 +173,9 @@ router.post('/', authenticate, authorizeRoles('seller', 'admin'), async (req: Au
       sellerUser: req.user!._id,
       category: categoryDoc._id,
       categorySlug: categoryDoc.slug,
+      ...(req.body.tryOnAsset && {
+        tryOnAsset: { ...req.body.tryOnAsset, approvalStatus: 'pending', reviewedAt: undefined },
+      }),
       price,
       discountPrice,
       discountPercent,
@@ -199,6 +202,15 @@ router.put('/:id', authenticate, authorizeRoles('seller', 'admin'), async (req: 
     }
 
     const updates = { ...req.body };
+    if (updates.tryOnAsset) {
+      updates.tryOnAsset = {
+        ...updates.tryOnAsset,
+        approvalStatus: 'pending',
+        reviewedAt: undefined,
+      };
+    }
+    delete updates.seller;
+    delete updates.sellerUser;
     if (updates.price !== undefined || updates.discountPrice !== undefined) {
       const p = Number(updates.price ?? product.price);
       const dp = Number(updates.discountPrice ?? product.discountPrice);

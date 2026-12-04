@@ -70,6 +70,21 @@ router.get('/my', auth_1.authenticate, async (req, res, next) => {
         next(err);
     }
 });
+// GET /api/custom-designs/:id
+router.get('/:id', auth_1.authenticate, async (req, res, next) => {
+    try {
+        const design = await CustomDesign_1.CustomDesign.findById(req.params.id).populate('seller', 'storeName slug city');
+        if (!design)
+            return res.status(404).json({ message: 'Custom design not found' });
+        if (String(design.user) !== String(req.user._id) && req.user.role !== 'admin') {
+            return res.status(403).json({ message: 'Not authorized' });
+        }
+        res.json({ design });
+    }
+    catch (err) {
+        next(err);
+    }
+});
 // POST /api/custom-designs
 router.post('/', auth_1.authenticate, async (req, res, next) => {
     try {
@@ -99,11 +114,18 @@ router.put('/:id', auth_1.authenticate, async (req, res, next) => {
         if (!design)
             return res.status(404).json({ message: 'Custom design not found' });
         const isBuyer = String(design.user) === String(req.user._id);
-        if (!isBuyer && req.user.role === 'buyer') {
+        if (!isBuyer && req.user.role !== 'admin') {
             return res.status(403).json({ message: 'Not authorized' });
         }
         const updatedData = { ...req.body };
-        if (updatedData.idolSize || updatedData.fabric || updatedData.embroidery || updatedData.krishnaType) {
+        if (updatedData.idolSize ||
+            updatedData.fabric ||
+            updatedData.embroidery ||
+            updatedData.krishnaType ||
+            updatedData.poshakStyle ||
+            updatedData.jewelleryOptions ||
+            updatedData.bansuriStyle ||
+            updatedData.pichwaiBackground) {
             updatedData.estimatedPrice = calculateCustomDesignPrice({
                 krishnaType: updatedData.krishnaType || design.krishnaType,
                 idolSize: updatedData.idolSize || design.idolSize,

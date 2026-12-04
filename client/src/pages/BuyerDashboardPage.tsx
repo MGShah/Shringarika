@@ -4,7 +4,6 @@ import {
   Package,
   Heart,
   Ruler,
-  Sparkles,
   MessageSquareWarning,
   Trash2,
   Plus,
@@ -12,7 +11,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { apiRequest, formatINR } from '../services/api';
-import { Complaint, CustomDesign, Order, Product } from '../types';
+import { Complaint, Order, Product } from '../types';
 import { ProductCard } from '../components/ProductCard';
 import { SacredImage } from '../components/SacredMotifs';
 
@@ -23,7 +22,6 @@ export const BuyerDashboardPage: React.FC = () => {
   const activeTab = searchParams.get('tab') || 'orders';
 
   const [orders, setOrders] = useState<Order[]>([]);
-  const [designs, setDesigns] = useState<CustomDesign[]>([]);
   const [complaints, setComplaints] = useState<Complaint[]>([]);
 
   // New measurement form
@@ -44,12 +42,10 @@ export const BuyerDashboardPage: React.FC = () => {
     if (!user) return;
     Promise.all([
       apiRequest<{ orders: Order[] }>('/orders/my'),
-      apiRequest<{ designs: CustomDesign[] }>('/custom-designs/my'),
       apiRequest<{ complaints: Complaint[] }>('/reviews/complaints/my'),
     ])
-      .then(([o, d, c]) => {
+      .then(([o, c]) => {
         setOrders(o.orders);
-        setDesigns(d.designs);
         setComplaints(c.complaints);
       })
       .catch(() => {});
@@ -131,19 +127,12 @@ export const BuyerDashboardPage: React.FC = () => {
             <h1 className="font-display text-3xl font-bold mt-1">जय श्री कृष्ण, {user.name}</h1>
             <p className="text-sm text-[#F7F0E4]/80">{user.email}</p>
           </div>
-          <Link
-            to="/design-your-own"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C49A50] text-[#493326] font-semibold text-sm"
-          >
-            <Sparkles className="w-4 h-4" /> Create Custom Design
-          </Link>
         </div>
 
         {/* Tabs */}
         <div className="flex flex-wrap gap-2">
           {[
             { id: 'orders', label: `Orders (${orders.length})`, icon: Package },
-            { id: 'designs', label: `Custom Designs (${designs.length})`, icon: Sparkles },
             { id: 'measurements', label: `Idol Measurements (${user.savedMeasurements?.length || 0})`, icon: Ruler },
             { id: 'wishlist', label: `Wishlist (${wishlistProducts.length})`, icon: Heart },
             { id: 'support', label: `Support & Refunds (${complaints.length})`, icon: MessageSquareWarning },
@@ -203,8 +192,13 @@ export const BuyerDashboardPage: React.FC = () => {
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-sm text-[#493326] truncate">{item.title}</p>
                           <p className="text-xs text-[#735847]">
-                            {item.sizeLabel} × {item.quantity} • {item.sellerName}
+                            {item.sizeLabel}{item.color ? ` · ${item.color}` : ''} × {item.quantity} • {item.sellerName}
                           </p>
+                          {typeof item.customDesignSnapshot?.title === 'string' && (
+                            <p className="text-[10px] font-semibold text-[#176B68]">
+                              Design: {item.customDesignSnapshot.title}
+                            </p>
+                          )}
                           <p className="text-xs font-semibold text-[#176B68] capitalize mt-0.5">
                             Status: {item.itemStatus}
                           </p>
@@ -232,44 +226,6 @@ export const BuyerDashboardPage: React.FC = () => {
                   )}
                 </div>
               ))
-            )}
-          </div>
-        )}
-
-        {/* Custom Designs Tab */}
-        {activeTab === 'designs' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {designs.length === 0 ? (
-              <div className="col-span-full rounded-2xl bg-[#FCF8F1] border border-[#C49A50]/35 p-10 text-center space-y-3">
-                <p className="font-display text-xl text-[#702B38]">No custom designs saved yet</p>
-                <Link
-                  to="/design-your-own"
-                  className="inline-block px-5 py-2 rounded-full bg-[#176B68] text-[#F7F0E4] text-sm font-semibold"
-                >
-                  Open Custom Kanha Studio
-                </Link>
-              </div>
-            ) : (
-              designs.map((d) => (
-              <div key={d._id} className="rounded-2xl bg-[#FCF8F1] border border-[#C49A50]/40 p-5 space-y-2">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-display text-lg font-bold text-[#702B38]">{d.title}</h3>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#176B68] text-[#F7F0E4] text-xs font-semibold capitalize">
-                    {d.status.replace(/_/g, ' ')}
-                  </span>
-                </div>
-                <p className="text-xs text-[#735847]">
-                  {d.krishnaType ? `${d.krishnaType} • ` : ''}{d.idolSize} • {d.fabric} • {d.embroidery}
-                </p>
-                <p className="text-xs text-[#493326]">
-                  Jewellery: {d.jewelleryOptions?.join(', ') || 'None'}
-                </p>
-                <div className="flex items-center justify-between pt-2 border-t border-[#C49A50]/20">
-                  <span className="font-bold text-[#702B38]">{formatINR(d.estimatedPrice)}</span>
-                  <span className="text-xs text-[#735847]">{d.festivalOccasion}</span>
-                </div>
-              </div>
-            ))
             )}
           </div>
         )}
